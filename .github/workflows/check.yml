@@ -1,0 +1,105 @@
+name: Check
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix fmt -- --ci
+  book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo install mdbook --version 0.5.4 --locked
+      - run: rustup toolchain install 1.96.0 --profile minimal
+      - run: cargo xtask book
+        env:
+          RUSTUP_TOOLCHAIN: "1.96.0"
+          MDBOOK_OUTPUT__HTML__SITE_URL: /sety/
+      - uses: actions/upload-pages-artifact@v5
+        if: &publish github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'pveierland/sety'
+        with:
+          path: target/book
+  deploy:
+    needs: book
+    if: *publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+  stable:
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: "1.96.0"
+      RUSTDOCFLAGS: "-D warnings -D missing-docs"
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.96.0 --profile minimal --component clippy --target thumbv6m-none-eabi,wasm32-unknown-unknown
+      - run: cargo test --locked --manifest-path xtask/Cargo.toml
+      - run: cargo clippy --locked --manifest-path xtask/Cargo.toml --all-targets -- -D warnings
+      - run: cargo xtask ci --jobs 2
+      - run: cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
+      - run: cargo test --locked --workspace --no-default-features
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo test --locked --workspace --all-features --release
+      - run: cargo doc --locked --workspace --all-features --no-deps
+      - run: cargo check --locked -p sety --target thumbv6m-none-eabi --features atomic
+      - run: cargo check --locked -p sety --target wasm32-unknown-unknown --all-features
+  features:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        rust: ["1.96.0", stable]
+    env:
+      RUSTUP_TOOLCHAIN: ${{ matrix.rust }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: cargo xtask check features
+      - if: matrix.rust == 'stable'
+        run: cargo test --locked --workspace --all-features
+  nightly:
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: nightly-2026-10-22
+      RUSTFLAGS: --cfg sety_nightly
+      RUSTDOCFLAGS: --cfg sety_nightly
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install nightly-2026-10-22 --profile minimal --component miri,rust-src
+      - run: cargo test --locked --workspace --all-features
+      - run: cargo check -Zbuild-std=core --locked --target msp430-none-elf -p sety --features atomic,serde,zerocopy-0_8
+      - run: >-
+          cargo miri test --locked -p sety --features serde,atomic
+          --test storage_atomic --test storage_serde --test families --test numeric --test strings --test composition --
+          --skip signed_byte_pairs --skip unsigned_byte_pairs --skip mixed_sign_translation
+        env:
+          RUSTFLAGS: ""
+          RUSTDOCFLAGS: ""
+      - run: >-
+          cargo miri test --locked -p sety --features alloc,atomic
+          --target i686-unknown-linux-gnu --test families --test storage_core
+          --test strings --test ranges --test storage --test storage_table --test storage_atomic --test conversions --
+          --skip conversions
+        env:
+          RUSTFLAGS: ""
+          RUSTDOCFLAGS: ""
+      - run: cargo miri test --locked -p sety --target i686-unknown-linux-gnu --lib primitive_boundaries
+        env:
+          RUSTFLAGS: ""
+          RUSTDOCFLAGS: ""

@@ -1,0 +1,42 @@
+/* Keep examples and reference tables readable in each mdBook color scheme. */
+.content main :is(p, ol, ul) {
+    line-height: 1.6;
+}
+
+.content main li + li {
+    margin-top: 0.35em;
+}
+
+.content main h2 {
+    margin-top: 1.8em;
+}
+
+.content main table {
+    width: 100%;
+    line-height: 1.45;
+}
+
+.content main table :is(th, td) {
+    padding: 0.5em 0.75em;
+    text-align: start;
+    vertical-align: top;
+}
+
+@media (max-width: 600px) {
+    .content main table {
+        font-size: 1.4rem;
+    }
+
+    .content main table :is(th, td) {
+        padding: 0.4em;
+    }
+
+    .content main :is(table, pre) code {
+        font-size: 1.25rem;
+    }
+
+    .content main pre code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}

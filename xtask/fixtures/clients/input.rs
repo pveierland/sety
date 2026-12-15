@@ -1,0 +1,50 @@
+#[sety::unit]
+struct Unit;
+
+// reject: expected a struct
+#[sety::unit]
+enum Bad {
+    A,
+}
+
+// reject: expected a struct
+#[sety::quantity(unit=Unit)]
+union Bad {
+    first: u32,
+}
+
+// reject: expected a struct
+#[sety::text]
+enum Bad {
+    A(String),
+}
+
+// reject: expected a struct
+#[sety::prefix(factor(2), symbol = "x")]
+enum Bad {
+    A,
+}
+
+// reject: transparent one-field string view
+#[derive(sety::__support::ProjectString)]
+#[repr(transparent)]
+#[__sety_projection(byte_string, plain)]
+struct Bad([u8]);
+
+// reject: transparent one-field string view
+#[derive(sety::__support::ProjectString)]
+#[repr(transparent)]
+#[__sety_projection(byte_string, plain)]
+struct Bad([::core::primitive::u16]);
+
+// reject: transparent one-field string view
+#[derive(sety::__support::ProjectString)]
+#[repr(transparent)]
+#[__sety_projection(byte_string, plain)]
+struct Bad(::core::primitive::str);
+
+// reject: transparent one-field string view
+#[derive(sety::__support::ProjectString)]
+#[repr(transparent)]
+#[__sety_projection(byte_string, plain)]
+struct Bad(pub [::core::primitive::u8]);

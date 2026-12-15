@@ -1,0 +1,12 @@
+tree-root-file = "flake.nix"
+on-unmatched = "debug"
+excludes = ["ai/**", ".work/**", "sety/src/core/markers/catalog_generated.rs", "target/**", "xtask/target/**", "xtask/fixtures/storage-client/target/**", ".worktrees/**", ".direnv/**", ".git/**", ".jj/**", ".agents/**", ".aws/**", ".codex/**"]
+
+[formatter.nixfmt]
+command = "nixfmt"
+includes = ["*.nix"]
+
+[formatter.rustfmt]
+command = "rustfmt"
+options = ["--config", "skip_children=true"]
+includes = ["*.rs"]

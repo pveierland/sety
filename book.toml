@@ -1,0 +1,19 @@
+[book]
+title = "The sety guide"
+description = "Semantic types for Rust, from the first typed field to units, arithmetic and storage."
+language = "en"
+src = "book"
+
+[build]
+build-dir = "target/book"
+
+[rust]
+edition = "2024"
+
+[output.html]
+sidebar-header-nav = false
+additional-css = ["book/theme/sety.css"]
+git-repository-url = "https://github.com/pveierland/sety"
+
+[output.html.playground]
+runnable = false

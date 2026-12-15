@@ -1,0 +1,19 @@
+blank_lines_between_fields = "AroundMultiline"
+blank_lines_between_items = "AroundMultiline"
+blank_lines_between_match_arms = "AroundAnnotated"
+blank_lines_between_statements = "AroundMultiline"
+blank_lines_between_variants = "AroundAnnotated"
+edition = "2024"
+float_literal_trailing_zero = "IfNoPostfix"
+format_code_in_doc_comments = true
+# Keep blank lines between re-export groups with different visibility.
+group_imports = "Preserve"
+imports_granularity = "Crate"
+normalize_comments = true
+normalize_doc_attributes = true
+reorder_impl_items = true
+reorder_imports = true
+reorder_modules = true
+trailing_semicolon = true
+unstable_features = true
+wrap_comments = true

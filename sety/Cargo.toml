@@ -1,0 +1,28 @@
+[package]
+name = "sety"
+version = "0.1.0"
+license.workspace = true
+description = "Typed quantities, coordinates, spans, rates and indexing for no_std Rust"
+repository = "https://github.com/pveierland/sety"
+rust-version = "1.96"
+edition = "2024"
+
+[features]
+serde = ["dep:serde"]
+zerocopy-0_8 = ["dep:zerocopy"]
+atomic = []
+alloc = []
+
+[dependencies]
+typenum = { version = "1.20.1", default-features = false, features = ["i128", "const-generics"] }
+sety-macros = { version = "=0.1.0", path = "../sety-macros" }
+serde = { version = "1.0.228", optional = true, default-features = false }
+zerocopy = { version = "0.8.66", optional = true, default-features = false, features = ["derive"] }
+
+[dev-dependencies]
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+zerocopy = { version = "0.8.66", features = ["derive"] }
+
+[lints]
+workspace = true

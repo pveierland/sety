@@ -1,0 +1,21 @@
+[package]
+name = "sety-macros"
+version = "0.1.0"
+license.workspace = true
+description = "Declarations, type sets and unit expressions for sety"
+repository = "https://github.com/pveierland/sety"
+rust-version = "1.96"
+edition = "2024"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+num-bigint = "0.4"
+num-traits = "0.2"
+quote = "1.0.47"
+proc-macro2 = "1.0.107"
+syn = { version = "2", features = ["visit-mut"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "storage-client"
+version = "0.0.0"
+license = "MIT OR Apache-2.0"
+edition = "2024"
+rust-version = "1.96"
+publish = false
+
+[dependencies]
+measured = { package = "sety", path = "../../../sety", features = ["alloc"] }
+bstr = { version = "=1.14.0", default-features = false, features = ["alloc"] }
+bytes = { version = "=1.12.2", default-features = false }
+bytestring = "=1.5.1"

@@ -1,0 +1,7 @@
+/target/
+/.work/
+/.worktrees/
+/.direnv/
+/ai/
+/xtask/target/
+/xtask/fixtures/storage-client/target/
