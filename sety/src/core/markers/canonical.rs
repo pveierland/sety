@@ -119,7 +119,10 @@ where
     type Out = <Prod<E, N> as Prepend<K, T::Out>>::Out;
 }
 
-#[allow(clippy::type_complexity)] // Invariant in both maps.
+#[expect(
+    clippy::type_complexity,
+    reason = "The marker must be invariant in both maps"
+)]
 #[must_use]
 #[doc(hidden)]
 pub struct Form<D, M>(PhantomData<fn(D, M) -> (D, M)>);

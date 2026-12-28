@@ -324,8 +324,10 @@ macro_rules! bridges {
 
             #[must_use]
             #[inline]
-            // The extra Value bound supplies const access on nightly.
-            #[cfg_attr(not(sety_nightly),allow(clippy::implied_bounds_in_impls))]
+            #[cfg_attr(
+                not(sety_nightly),
+                expect(clippy::implied_bounds_in_impls, reason = "Nightly needs the const Value bound")
+            )]
             /// Tests enclosure, including empty cursors at either endpoint.
             pub $($c)* fn contains_span(self, other:impl value::Span<Position=P> + $($b)* Value) -> bool {
                 self.0.contains_span(other.into_core())
@@ -333,7 +335,10 @@ macro_rules! bridges {
 
             #[must_use]
             #[inline]
-            #[cfg_attr(not(sety_nightly),allow(clippy::implied_bounds_in_impls))]
+            #[cfg_attr(
+                not(sety_nightly),
+                expect(clippy::implied_bounds_in_impls, reason = "Nightly needs the const Value bound")
+            )]
             /// Tests whether both spans contain at least one shared position.
             pub $($c)* fn overlaps(self, other:impl value::Span<Position=P> + $($b)* Value) -> bool {
                 self.0.overlaps(other.into_core())

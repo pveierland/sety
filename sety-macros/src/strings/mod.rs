@@ -79,28 +79,27 @@ impl Validator {
     ) -> Result<Option<Self>> {
         let mut validators = ["validate", "validate_as", "validate_with"]
             .into_iter()
-            .filter(|k| args.get(k).is_some());
+            .filter_map(|key| args.get(key).map(|arg| (key, arg)));
 
         let first = validators.next();
 
-        if let Some(next) = validators.next() {
+        if let (Some((key, _)), Some((next, arg))) = (first, validators.next()) {
             return Err(Error::new_spanned(
-                args.get(next).unwrap(),
-                format!(
-                    "choose one validator, {next} conflicts with {}",
-                    first.unwrap()
-                ),
+                arg,
+                format!("choose one validator, {next} conflicts with {key}"),
             ));
         }
 
-        if first != Some("validate") {
+        if !matches!(first, Some(("validate", _))) {
             args.forbid(
                 "validate_error",
                 "validate_error requires validate = function_path",
             )?;
         }
 
-        let Some(key) = first else { return Ok(None) };
+        let Some((key, arg)) = first else {
+            return Ok(None);
+        };
 
         let path = |key: &str| -> Result<TypePath> {
             let mut path = args.link("string", key)?;
@@ -122,7 +121,7 @@ impl Validator {
 
         let (function, error) = match key {
             "validate_as" => {
-                let provider = if args.get(key).unwrap().tokens.to_string() == "Self" {
+                let provider = if arg.tokens.to_string() == "Self" {
                     domain.clone()
                 } else {
                     path(key)?.into_token_stream()
@@ -406,11 +405,11 @@ pub fn expand(
 
         item.attrs.push(parse_quote!(#[doc = #stability]));
 
-        let canonical = if let Some(p) = item.generics.type_params().next() {
-            p.default.as_ref().unwrap()
-        } else {
-            &struct_fields(&item)?.iter().next().unwrap().ty
-        };
+        let canonical = match item.generics.type_params().next() {
+            Some(p) => p.default.as_ref(),
+            None => struct_fields(&item)?.iter().next().map(|field| &field.ty),
+        }
+        .ok_or_else(|| Error::new_spanned(&item.ident, "expected a storage type"))?;
 
         let (owner, storage, g, clone) = match &param {
             Some(s) => (

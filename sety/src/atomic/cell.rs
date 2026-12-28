@@ -44,6 +44,7 @@ pub struct Atomic<V: AtomicValue> {
 pub struct Initializer<V, T>(PhantomData<fn(V) -> T>);
 
 #[doc(hidden)]
+#[must_use]
 #[inline]
 pub const fn initializer<V: AtomicValue>(_: &V) -> Initializer<V, V::Scalar> {
     Initializer(PhantomData)

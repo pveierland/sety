@@ -286,8 +286,8 @@ impl ::core::fmt::Display for Symbol {
                     limit,
                 };
 
-                let _ = self.render(&mut w, false);
-                w.count
+                self.render(&mut w, false)?;
+                Ok(w.count)
             },
             |f| {
                 self.render(

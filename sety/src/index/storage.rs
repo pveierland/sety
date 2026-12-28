@@ -151,7 +151,7 @@ macro_rules! storage {
             }
 
             /// Pair each entry with its absolute position.
-            #[must_use]
+            #[must_use = "the iterator only visits entries when consumed"]
             #[inline]
             pub fn iter_enumerated(
                 &self,
@@ -247,7 +247,7 @@ macro_rules! writable {
             }
 
             /// Pairs each mutable entry with its absolute position.
-            #[must_use]
+            #[must_use = "the iterator only visits entries when consumed"]
             #[inline]
             pub fn iter_enumerated_mut(
                 &mut self,

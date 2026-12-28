@@ -1,5 +1,17 @@
 //! Procedural macros for sety. Use the re-exports in `sety` to declare types
 //! and compose units.
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+#![cfg_attr(
+    not(test),
+    warn(
+        clippy::panic_in_result_fn,
+        clippy::let_underscore_must_use,
+        clippy::unwrap_in_result,
+        clippy::unwrap_used
+    )
+)]
+
 use proc_macro::TokenStream;
 use proc_macro2::{Ident, TokenStream as Tokens};
 use quote::{ToTokens, format_ident, quote};
@@ -116,7 +128,8 @@ fn expand(
         let mut path = attr.path().segments.iter().rev();
 
         if let (Some(annotation), Some(module)) = (path.next(), path.next())
-            && (module.ident == "sety" || module.ident == lib.segments.last().unwrap().ident)
+            && (module.ident == "sety"
+                || lib.segments.last().is_some_and(|s| module.ident == s.ident))
             && is_declaration(&annotation.ident.to_string())
         {
             return Err(Error::new_spanned(

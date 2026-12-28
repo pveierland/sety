@@ -209,11 +209,11 @@ impl ::core::fmt::Display for Ratio {
             || {
                 let digits = 1 + self.numerator.ilog10();
 
-                if self.denominator() == 1 {
+                Ok(if self.denominator() == 1 {
                     digits as usize
                 } else {
                     (digits + 2 + self.denominator.ilog10()) as usize
-                }
+                })
             },
             |f| {
                 if self.denominator() == 1 {

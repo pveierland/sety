@@ -166,7 +166,10 @@ mod owned {
         }
 
         impl Handle<'_> {
-            #[allow(dead_code)]
+            #[expect(
+                dead_code,
+                reason = "Generated projections must ignore this inherent method"
+            )]
             fn as_ref(&self) -> &[u8] {
                 panic!()
             }

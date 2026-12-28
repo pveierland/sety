@@ -105,7 +105,10 @@ fn defaults_and_widths() -> Result<(), Error> {
     assert_eq!(back.raw(), 42);
 
     // Exercise Rust’s blanket TryFrom and its exact associated error.
-    #[allow(clippy::unnecessary_fallible_conversions)]
+    #[expect(
+        clippy::unnecessary_fallible_conversions,
+        reason = "Test the blanket TryFrom error type"
+    )]
     let _: Result<ByteCount<u64>, ::core::convert::Infallible> = n.try_into();
 
     assert!(matches!(

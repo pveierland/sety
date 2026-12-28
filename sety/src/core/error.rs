@@ -57,6 +57,9 @@ impl ::core::fmt::Display for Error {
 }
 
 /// Extracts a successful value in a constant or runtime expression.
+///
+/// # Panics
+///
 /// Panics with the error variant if the result is an error.
 #[track_caller]
 #[inline]

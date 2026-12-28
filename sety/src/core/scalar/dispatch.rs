@@ -5,8 +5,8 @@ use super::Scalar;
 /// Force inlining so debug arithmetic avoids a call for each operand
 /// and another for the result after the tag check folds away.
 #[inline(always)]
-#[allow(unsafe_code)]
 pub(crate) const fn identity<T: Scalar, S: Scalar>(x: T) -> S {
+    #[repr(C)]
     union Same<A: Copy, B: Copy> {
         source: A,
         target: B,
@@ -18,7 +18,14 @@ pub(crate) const fn identity<T: Scalar, S: Scalar>(x: T) -> S {
         panic!("mismatched primitive tags");
     }
 
+    #[expect(
+        unsafe_code,
+        reason = "Read the same primitive through its other type parameter"
+    )]
     // SAFETY: The sealed Primitive table assigns a unique tag to each type.
     // Equal tags prove that both fields have exactly the same Copy type.
-    unsafe { Same { source: x }.target }
+    // repr(C) places both fields at offset zero.
+    unsafe {
+        Same { source: x }.target
+    }
 }

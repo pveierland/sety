@@ -158,7 +158,10 @@ mod hygiene {
     #![deny(missing_docs)]
     use sety as units;
 
-    #[allow(non_camel_case_types)]
+    #[expect(
+        non_camel_case_types,
+        reason = "Shadow the primitive to check generated paths"
+    )]
     type u32 = i16;
 
     /// Bits counted in an application-defined width.

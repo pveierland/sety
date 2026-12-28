@@ -156,7 +156,7 @@ macro_rules! format_impls {
                 return pad_field(
                     f,
                     Alignment::Right,
-                    || length.0,
+                    || Ok(length.0),
                     |f| {
                         write_number!($bound, f, x, f, 0usize, $style)?;
                         write!(f, "{suffix}")
@@ -229,7 +229,7 @@ impl<F: Frame, U: Unit<Base = F::Base>, T: Int> Display for CoreSpan<F, U, T> {
 
         let mut length = Length(0);
         render(&mut length)?;
-        pad_field(f, Alignment::Right, || length.0, |f| render(f))
+        pad_field(f, Alignment::Right, || Ok(length.0), |f| render(f))
     }
 }
 
@@ -237,7 +237,7 @@ impl<F: Frame, U: Unit<Base = F::Base>, T: Int> Display for CoreSpan<F, U, T> {
 pub(super) fn pad_field(
     f: &mut ::core::fmt::Formatter<'_>,
     default: ::core::fmt::Alignment,
-    length: impl FnOnce() -> usize,
+    length: impl FnOnce() -> Result<usize, fmt::Error>,
     render: impl FnOnce(&mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result,
 ) -> ::core::fmt::Result {
     use ::core::fmt::{Alignment, Write};
@@ -246,7 +246,7 @@ pub(super) fn pad_field(
         return render(f);
     };
 
-    let extra = width.saturating_sub(length());
+    let extra = width.saturating_sub(length()?);
 
     let before = match f.align().unwrap_or(default) {
         Alignment::Left => 0,

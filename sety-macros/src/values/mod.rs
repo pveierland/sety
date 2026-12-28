@@ -92,7 +92,7 @@ impl<'a> Value<'a> {
                 ));
             }
 
-            let capability = if set.profile() == Some(Profile::Float) {
+            let capability = if family.profile == Profile::Float {
                 quote!(#lib::Float)
             } else {
                 quote!(#lib::Int)
@@ -127,7 +127,10 @@ impl<'a> Value<'a> {
             scalar = ty.to_token_stream();
         }
 
-        let profile = set.profile().unwrap();
+        let profile = set
+            .profile()
+            .ok_or_else(|| Error::new_spanned(&name, "expected a numeric representation"))?;
+
         let (g, ty, _) = item.generics.split_for_impl();
         let local = quote!(#name #ty);
 
@@ -190,7 +193,11 @@ impl<'a> Value<'a> {
                 }
             }
             _ => {
-                let point = point.unwrap().into_token_stream();
+                let Some(point) = point else {
+                    return Err(Error::new_spanned(&name, "unknown value declaration kind"));
+                };
+
+                let point = point.into_token_stream();
                 core = quote!(#lib::CoreSpanOf<#point>);
                 Kind::Span { point }
             }
@@ -217,7 +224,7 @@ impl<'a> Value<'a> {
         };
 
         if let (Some(f), Some(t)) = (family, &value.parameter) {
-            value.checks.extend(f.checks(&value, t));
+            value.checks.extend(f.checks(&value, t)?);
 
             if args.choice("conversion_traits", &["all", "none"])? == "all" {
                 value.checks.extend(f.pairs(lib, &value.name));

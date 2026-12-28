@@ -16,7 +16,7 @@ use sety::{
 };
 
 // This marker intentionally lacks all data traits and cannot cross threads.
-#[allow(dead_code)]
+#[expect(dead_code, reason = "The field types control the marker’s auto traits")]
 struct Private(core::cell::UnsafeCell<PhantomPinned>, std::rc::Rc<()>);
 
 type PrivateUnit = Element<Private>;

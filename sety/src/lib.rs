@@ -71,17 +71,30 @@
 //! ```
 #![no_std]
 #![deny(unsafe_code)]
+#![warn(missing_docs)]
+#![warn(clippy::std_instead_of_core, clippy::std_instead_of_alloc)]
+#![cfg_attr(
+    not(test),
+    warn(
+        clippy::panic_in_result_fn,
+        clippy::let_underscore_must_use,
+        clippy::unwrap_used
+    )
+)]
 #![cfg_attr(sety_nightly, feature(const_trait_impl))]
 
 #[cfg(feature = "alloc")]
 extern crate alloc;
 
 mod core;
+#[deny(clippy::as_conversions, clippy::indexing_slicing)]
 mod integrations;
 mod macros;
 
 #[cfg(feature = "atomic")]
+#[deny(clippy::as_conversions, clippy::indexing_slicing)]
 pub mod atomic;
+#[deny(clippy::as_conversions, clippy::indexing_slicing)]
 pub mod index;
 
 pub use sety_macros::{byte_string, frame, position, prefix, quantity, rate, span, text, unit};

@@ -53,13 +53,15 @@ jobs:
       - run: cargo test --locked --manifest-path xtask/Cargo.toml
       - run: cargo clippy --locked --manifest-path xtask/Cargo.toml --all-targets -- -D warnings
       - run: cargo xtask ci --jobs 2
+      - run: cargo clippy --locked --workspace --no-default-features --all-targets -- -D warnings
       - run: cargo clippy --locked --workspace --all-features --all-targets -- -D warnings
       - run: cargo test --locked --workspace --no-default-features
       - run: cargo test --locked --workspace --all-features
       - run: cargo test --locked --workspace --all-features --release
+      - run: cargo doc --locked --workspace --no-default-features --no-deps
       - run: cargo doc --locked --workspace --all-features --no-deps
       - run: cargo check --locked -p sety --target thumbv6m-none-eabi --features atomic
-      - run: cargo check --locked -p sety --target wasm32-unknown-unknown --all-features
+      - run: cargo clippy --locked -p sety --lib --target wasm32-unknown-unknown --all-features -- -D warnings
   features:
     runs-on: ubuntu-latest
     strategy:

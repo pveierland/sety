@@ -197,6 +197,7 @@ pub(super) mod support {
     use super::{Prefix, Symbol, Unit, numerator, unwrap};
     pub use typenum::U;
 
+    #[must_use]
     pub const fn leaf<U: Unit>() -> Option<Symbol> {
         if U::SCALAR && matches!(U::RATIO, Some(crate::Ratio::ONE)) {
             Some(Symbol::factor(crate::Ratio::ONE))
@@ -213,10 +214,12 @@ pub(super) mod support {
     pub type UnitOf<T> = Form<Term<By<Declared<T>>, P1>, End>;
 
     // This fingerprint orders tags. Only type equality permits cancellation.
+    #[must_use]
     pub const fn key(path: &str) -> u128 {
         append(1442695040888963407u128, path)
     }
 
+    #[must_use]
     pub const fn package_key(
         package: Option<&str>,
         version: Option<&str>,
@@ -245,18 +248,22 @@ pub(super) mod support {
         key
     }
 
+    #[must_use]
     pub const fn product(a: &'static Option<Symbol>, b: &'static Option<Symbol>) -> Option<Symbol> {
         Symbol::product(a, b)
     }
 
+    #[must_use]
     pub const fn power(a: &'static Option<Symbol>, e: i32) -> Option<Symbol> {
         Symbol::power(a, e)
     }
 
+    #[must_use]
     pub const fn prefix<P: Prefix>(a: &'static Option<Symbol>) -> Option<Symbol> {
         Symbol::prefixed(P::TEXT, P::Factor::RATIO, a)
     }
 
+    #[must_use]
     pub const fn coefficient(n: u64, d: u64) -> Option<Symbol> {
         Some(Symbol::factor(unwrap(
             numerator(n as u128).over(d as u128).try_ratio(),

@@ -48,3 +48,6 @@ struct Bad(::core::primitive::str);
 #[repr(transparent)]
 #[__sety_projection(byte_string, plain)]
 struct Bad(pub [::core::primitive::u8]);
+
+// reject: unknown value declaration kind
+sety::__support::resume! { 1 "format" () struct Bad(u32); }

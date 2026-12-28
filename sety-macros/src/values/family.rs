@@ -11,6 +11,7 @@ pub enum Resolution {
 
 pub struct Family {
     pub set: Selection,
+    pub(super) profile: Profile,
     proof: Tokens,
 }
 
@@ -118,7 +119,6 @@ pub fn resolve(
             Some("inherit") => {
                 let (source, sign) = source(kind, args, item)?;
                 let mut driver = source.path.clone();
-                let last = driver.segments.last_mut().unwrap();
 
                 let invalid = || {
                     Error::new_spanned(
@@ -126,6 +126,8 @@ pub fn resolve(
                         "inherit requires a varying partner with one explicit type argument",
                     )
                 };
+
+                let last = driver.segments.last_mut().ok_or_else(invalid)?;
 
                 let PathArguments::AngleBracketed(arguments) = std::mem::take(&mut last.arguments)
                 else {
@@ -212,7 +214,11 @@ pub fn resolve(
         )?;
     }
 
-    Ok(Resolution::Family(Family { set, proof }))
+    Ok(Resolution::Family(Family {
+        set,
+        profile,
+        proof,
+    }))
 }
 
 impl Family {
@@ -222,7 +228,7 @@ impl Family {
     pub fn bound(&self, lib: &Path) -> Tokens {
         let set = self.set;
 
-        let (profile, full) = match set.profile().unwrap() {
+        let (profile, full) = match self.profile {
             Profile::Int => (quote!(#lib::__support::Integers), Selection::INT),
             Profile::Unsigned => (quote!(#lib::__support::Unsigned), Selection::UNSIGNED),
             Profile::Signed => (quote!(#lib::__support::Signed), Selection::SIGNED),
@@ -271,7 +277,10 @@ impl Family {
     }
 
     pub fn bind(&self, item: &mut DeriveInput, lib: &Path, span: bool) -> Result<Ident> {
-        let param = item.generics.type_params_mut().next().unwrap();
+        let param =
+            item.generics.type_params_mut().next().ok_or_else(|| {
+                Error::new_spanned(&item.ident, "expected a family type parameter")
+            })?;
 
         if let Some(default) = &mut param.default {
             let spelling = default.to_token_stream().to_string();
@@ -296,7 +305,7 @@ impl Family {
         Ok(param.ident.clone())
     }
 
-    pub fn checks(&self, value: &Value<'_>, t: &Ident) -> Tokens {
+    pub fn checks(&self, value: &Value<'_>, t: &Ident) -> Result<Tokens> {
         let Value {
             lib: l,
             local: n,
@@ -308,7 +317,12 @@ impl Family {
         let desc = self.set.descriptor(&l.to_token_stream());
         let proof = &self.proof;
         let check = value.binder("check_members");
-        let first = self.set.types().next().unwrap();
+
+        let first = self
+            .set
+            .types()
+            .next()
+            .ok_or_else(|| Error::new_spanned(t, "expected a nonempty representation set"))?;
 
         let shared = match kind {
             Kind::Quantity { .. } => quote!(<#n as #l::value::Affine>::Unit),
@@ -339,7 +353,7 @@ impl Family {
         let scalar = value.binder("S");
         let members = self.bound(l);
 
-        quote! {
+        Ok(quote! {
             impl<#t: #l::ReprFor<#n> #int> #l::__support::Selector for #n { type Members = #desc; }
             impl<#t: #members #int, #scalar: #members>
                 #l::__support::Accepts<#scalar> for #n {}
@@ -351,7 +365,7 @@ impl Family {
                     ::core::marker::PhantomData::<#projection<#t>>;
             }
             #(let _ = #check::<#member>;)*
-        }
+        })
     }
 
     pub fn pairs(&self, lib: &Path, name: &Ident) -> Tokens {
