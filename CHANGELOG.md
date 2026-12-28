@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-28)
 
 The first release introduces semantic types for Rust 1.96 and newer.
 The default build uses `no_std` and needs no allocator. Start with the
