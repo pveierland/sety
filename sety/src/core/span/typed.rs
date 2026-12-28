@@ -18,6 +18,9 @@ use super::{
 };
 
 /// An ordered half-open interval in the exact coordinate type `P`.
+///
+/// With `zerocopy-0_8`, a span can expose its native bytes. Decode the
+/// endpoints separately and use [`try_new`](Self::try_new) to enforce ordering.
 #[must_use]
 #[repr(transparent)]
 #[cfg_attr(

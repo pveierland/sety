@@ -12,6 +12,9 @@ readme = "../README.md"
 keywords = ["units", "newtype", "type-safety", "dimensional-analysis", "no-std"]
 categories = ["no-std", "rust-patterns"]
 
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 serde = ["dep:serde"]
 zerocopy-0_8 = ["dep:zerocopy"]

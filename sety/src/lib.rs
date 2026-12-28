@@ -1,4 +1,25 @@
-//! Typed measurements and coordinates for allocation-free Rust.
+//! Semantic types for Rust quantities, coordinates, spans, rates and strings.
+//!
+//! Start with the [guide](https://pveierland.github.io/sety/) or take the
+//! [tour](https://pveierland.github.io/sety/tour.html). For your own fields,
+//! use [`#[quantity]`](macro@quantity) and [`#[position]`](macro@position)
+//! to give each role a distinct type with the layout of its scalar.
+//! The unit and frame are checked at compile time.
+//!
+//! ```
+//! # #![cfg_attr(sety_nightly, feature(const_trait_impl))]
+//! #[sety::quantity(unit = sety::unit::Byte)]
+//! struct ByteCount(u64);
+//!
+//! #[sety::position(frame = Self, delta = ByteCount)]
+//! struct FileOffset(u64);
+//!
+//! let start = FileOffset::new(4096);
+//! let end = start.checked_add(ByteCount::new(512));
+//! assert_eq!(end, Some(FileOffset::new(4608)));
+//! ```
+//!
+//! # Using the core types directly
 //!
 //! A [Quantity] measures a displacement. A [Position] also identifies the
 //! frame in which a coordinate is meaningful. A [Span] keeps two positions
@@ -44,10 +65,15 @@
 //! const BAD: Quantity<Byte, u16> = Quantity::<Kibi<Byte>, u8>::ZERO.to();
 //! ```
 //!
-//! The default build includes all declaration macros, arithmetic, borrowed
-//! strings and indexing. Enable `alloc` for owned strings and tables, `atomic`
-//! for typed atomic cells, `serde` for serialization, or `zerocopy-0_8` for
-//! native byte views.
+//! # Reading unit signatures
+//!
+//! Rustdoc sometimes expands a unit alias into a long type beginning with
+//! `Form`. This is how the compiler recognizes equivalent unit expressions.
+//! Use the public names in [`unit`](mod@unit) in your own code. For example,
+//! write `Per<Byte, Second>` for a transfer rate’s unit. You can use your
+//! [own units](https://pveierland.github.io/sety/units.html) in the same expressions.
+//!
+//! # Declaring local types
 //!
 //! Place the sety attribute before derives and their helper attributes.
 //! The quantity below counts commits. Only a position identifies a snapshot.
@@ -69,7 +95,22 @@
 //!
 //! assert_eq!(Generation::MAX.checked_add(Commits::ONE), None);
 //! ```
+//!
+//! # Features
+//!
+//! Sety requires Rust 1.96 or newer. The default `no_std` build includes every
+//! declaration macro, arithmetic, indexing, borrowed windows and string views.
+//! Choose optional features independently. The documentation on docs.rs shows
+//! all of them.
+//!
+//! | Feature | Adds |
+//! | --- | --- |
+//! | `alloc` | [Owned index tables](https://pveierland.github.io/sety/tables.html) and [string owners](https://pveierland.github.io/sety/strings.html) |
+//! | `atomic` | [Atomic storage](https://pveierland.github.io/sety/atomic.html) at widths the target supports |
+//! | `serde` | [Serialization, checked deserialization and field adapters](https://pveierland.github.io/sety/serde.html) |
+//! | `zerocopy-0_8` | [Native byte views](https://pveierland.github.io/sety/zerocopy.html) for eligible core types |
 #![no_std]
+#![cfg_attr(docsrs, feature(doc_cfg), doc(auto_cfg(hide(sety_nightly))))]
 #![deny(unsafe_code)]
 #![warn(missing_docs)]
 #![warn(clippy::std_instead_of_core, clippy::std_instead_of_alloc)]
@@ -102,6 +143,23 @@ pub use sety_macros::{byte_string, frame, position, prefix, quantity, rate, span
 sety_macros::member_callbacks!();
 
 /// Declare an order-independent set of primitive scalar representations.
+///
+/// Give multiple declarations the same choice of widths. Use [`ReprFor`]
+/// to accept precisely the representations supported by a declaration.
+///
+/// ```
+/// # #![cfg_attr(sety_nightly, feature(const_trait_impl))]
+/// sety::type_set!(Wire = [u32, u64]);
+///
+/// #[sety::quantity(unit = sety::unit::Byte, repr = Wire)]
+/// struct PayloadBytes<T = u32>(T);
+///
+/// fn payload<T: sety::ReprFor<PayloadBytes>>(n: T) -> PayloadBytes<T> {
+///     PayloadBytes::new(n)
+/// }
+///
+/// assert_eq!(payload(512u64).raw(), 512);
+/// ```
 #[macro_export]
 macro_rules! type_set {
     ($($items:tt)*) => { $crate::__support::type_set!([$crate] $($items)*); };

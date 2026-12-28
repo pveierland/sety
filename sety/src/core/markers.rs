@@ -37,6 +37,11 @@ pub(crate) const fn terms<K: Unit>() -> (Option<u128>, Option<u128>) {
 }
 
 /// A canonical dimension and exact positive scale.
+///
+/// Use this bound for a generic unit parameter. The trait is sealed.
+/// Declare a new unit with [`#[sety::unit]`](macro@crate::unit) or combine
+/// units with [`Product`](crate::unit::Product) and [`Per`](crate::unit::Per).
+/// The internal types shown in expanded aliases can change between releases.
 pub trait Unit:
     seal::Normal
     + Copy

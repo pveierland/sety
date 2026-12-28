@@ -6,6 +6,11 @@ use ::core::{
 use super::{membership::Rows, seal};
 
 /// A primitive integer or floating-point storage type.
+///
+/// This sealed trait covers Rust’s signed and unsigned integers, `f32` and
+/// `f64`. Use [`ReprFor`](crate::ReprFor) when a declaration restricts which
+/// of these types it accepts. To adapt an existing wrapper, implement
+/// [`Value`](crate::value::Value) if it can round-trip through a core value.
 pub trait Scalar:
     seal::Primitive
     + Rows

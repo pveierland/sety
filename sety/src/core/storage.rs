@@ -12,6 +12,9 @@ type InvariantPair<A, B> = PhantomData<fn(A, B) -> (A, B)>;
 /// Subtraction requires a signed scalar. For unsigned inputs use
 /// [`checked_sub`](Self::checked_sub) to detect a shortfall or
 /// [`abs_diff`](Self::abs_diff) for the unsigned distance in either direction.
+///
+/// With `zerocopy-0_8`, the scalar determines the native byte layout and
+/// alignment. Convert endianness explicitly when writing a wire format.
 #[must_use]
 #[repr(transparent)]
 #[cfg_attr(
@@ -27,6 +30,9 @@ type InvariantPair<A, B> = PhantomData<fn(A, B) -> (A, B)>;
 pub struct Quantity<U: Unit, T: Scalar>(pub(super) T, PhantomData<fn(U) -> U>);
 
 /// A coordinate in frame `F` measured from its origin in unit `U`.
+///
+/// With `zerocopy-0_8`, native bytes carry only the scalar. The reader
+/// supplies the frame and unit.
 ///
 /// Add a quantity to advance. Signed positions support subtraction by a
 /// quantity or another position. For unsigned positions use
@@ -53,6 +59,9 @@ pub struct Position<F: Frame, U: Unit<Base = F::Base>, T: Scalar>(
 );
 
 /// An ordered half-open interval. Equal endpoints preserve an empty cursor.
+///
+/// With `zerocopy-0_8` the endpoints can be viewed as bytes. To decode,
+/// read both positions and use [`try_new`](Self::try_new) to check their order.
 #[must_use]
 #[repr(transparent)]
 #[cfg_attr(
@@ -67,6 +76,8 @@ pub struct Position<F: Frame, U: Unit<Base = F::Base>, T: Scalar>(
 pub struct CoreSpan<F: Frame, U: Unit<Base = F::Base>, T: Int>(pub(super) [Position<F, U, T>; 2]);
 
 /// The amount in `AmountUnit` per one `BasisUnit`.
+///
+/// The `zerocopy-0_8` feature exposes the scalar in native byte order.
 #[must_use]
 #[repr(transparent)]
 #[cfg_attr(

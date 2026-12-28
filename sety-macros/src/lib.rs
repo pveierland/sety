@@ -1,5 +1,7 @@
 //! Procedural macros for sety. Use the re-exports in `sety` to declare types
-//! and compose units.
+//! and compose units. Add only [`sety`](https://docs.rs/sety/) as a dependency.
+//! The [declaration guide](https://pveierland.github.io/sety/declarations.html)
+//! explains how the attributes link types across modules and crates.
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 #![cfg_attr(
@@ -63,13 +65,13 @@ pub fn member_callbacks(_: TokenStream) -> TokenStream {
 }
 
 macro_rules! attributes {
-    ($($kind:ident => $doc:literal),* $(,)?) => {
+    ($($(#[$doc:meta])* $kind:ident),* $(,)?) => {
         fn is_declaration(name: &str) -> bool {
             matches!(name, $(stringify!($kind))|*)
         }
 
         $(
-            #[doc = $doc]
+            $( #[$doc] )*
             #[proc_macro_attribute]
             pub fn $kind(args: TokenStream, item: TokenStream) -> TokenStream {
                 expand(stringify!($kind), args.into(), syn::parse_macro_input!(item as DeriveInput), None)
@@ -80,15 +82,68 @@ macro_rules! attributes {
 }
 
 attributes! {
-    unit => "Declare an independent unit or a scaled alias of an existing unit.",
-    frame => "Declare a coordinate system for positions and spans.",
-    prefix => "Declare a scale factor and its symbol for use with any unit.",
-    quantity => "Declare a quantity measured in a given unit.",
-    position => "Declare a position in a frame and identify its displacement type.",
-    span => "Declare a half-open interval between two positions.",
-    rate => "Declare an amount per unit of a basis quantity.",
-    text => "Declare a borrowed or owned UTF-8 string type.",
-    byte_string => "Declare a borrowed or owned byte string type.",
+    /// Declare an independent unit or a scaled alias of an existing unit.
+    ///
+    /// A symbol controls display. A unit declared with `of` and a factor shares the base unit’s dimension.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/units.html)
+    unit,
+
+    /// Declare a coordinate system for positions and spans.
+    ///
+    /// Choose the base dimension with `of`. Positions in different frames require an explicit mapping.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/positions.html)
+    frame,
+
+    /// Declare a scale factor and its symbol for use with any unit.
+    ///
+    /// Use `factor` for the exact scale and `symbol` for its text in a label.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/catalog.html)
+    prefix,
+
+    /// Declare a quantity measured in a given unit.
+    ///
+    /// The field stores the scalar. Set `unit = Self` to count a new kind of item.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/quantities.html)
+    quantity,
+
+    /// Declare a position in a frame and identify its displacement type.
+    ///
+    /// Choose a `frame` for the origin and a `delta` quantity for displacements.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/positions.html)
+    position,
+
+    /// Declare a half-open interval between two positions.
+    ///
+    /// The field is `sety::Span<P>` for your position type `P`. Construction rejects reversed endpoints.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/spans.html)
+    span,
+
+    /// Declare an amount per unit of a basis quantity.
+    ///
+    /// Link the two quantities with `amount` and `per`. Applying a rate to the basis yields the amount.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/rates.html)
+    rate,
+
+    /// Declare a borrowed or owned UTF-8 string type.
+    ///
+    /// Wrap `str` for a borrowed view. Enable `alloc` for owners. Checked storage must keep its validated contents stable.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/strings.html)
+    text,
+
+    /// Declare a borrowed or owned byte string type.
+    ///
+    /// Wrap `[u8]` for a borrowed view. Enable `alloc` for owners. Checked storage must keep its validated contents stable.
+    ///
+    /// [Guide and examples](https://pveierland.github.io/sety/strings.html)
+    byte_string,
 }
 
 #[doc(hidden)]
