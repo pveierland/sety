@@ -149,6 +149,8 @@ See [installation and features](https://pveierland.github.io/sety/setup.html) fo
 
 ## Development
 
+See the [release notes and compatibility policy](https://github.com/pveierland/sety/blob/main/CHANGELOG.md).
+
 The [developer guide](https://github.com/pveierland/sety/blob/main/xtask/README.md) covers tests, catalog generation and building the book. See [benchmarks](https://github.com/pveierland/sety/blob/main/xtask/README.md#benchmarks) to run the measurements locally or download a report from GitHub Actions.
 
 ## License

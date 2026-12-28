@@ -4,7 +4,7 @@ Run `cargo xtask --help` from the repository root. The [Cargo alias](../.cargo/c
 
 The runner lives in [src](src). Its [fixtures](fixtures) are the Rust programs it compiles, runs or inspects. The storage client has its own Cargo workspace so its third-party dependencies stay separate from sety.
 
-The library workspace has two packages. [sety](../sety) exposes the public API and [sety-macros](../sety-macros) expands declarations, type sets and unit expressions on the build host. Keep their versions in sync. For a release, publish `sety-macros` first and then `sety`, which requires that exact version.
+The library workspace has two packages. [sety](../sety) exposes the public API and [sety-macros](../sety-macros) expands declarations, type sets and unit expressions on the build host. See the [changelog and compatibility policy](../CHANGELOG.md) for the release series and minimum Rust version.
 
 ## Choose a check
 
