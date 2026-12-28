@@ -206,3 +206,51 @@ fn short_reads_and_edit_coverage_keep_the_original_coordinates() {
     assert!(data.get(cover.relative_range(frame_b).unwrap()).is_none());
     assert!(Offset::MAX.checked_range(Bytes::ONE).is_none());
 }
+
+// A failed read must preserve the caller's cursor, even when computing the
+// requested endpoint overflows. Successful reads borrow the original bytes.
+mod binary {
+    use sety::{index::Indexed, unit::Byte};
+
+    #[sety::quantity(unit = Byte)]
+    struct ByteCount(usize);
+
+    #[sety::position(frame = Self, delta = ByteCount)]
+    struct Cursor(usize);
+
+    fn read<'a>(
+        input: Indexed<'a, Cursor, u8>,
+        cursor: &mut Cursor,
+        size: ByteCount,
+    ) -> Option<&'a [u8]> {
+        let end = cursor.checked_add(size)?;
+        let bytes = input.get(*cursor..end)?;
+        *cursor = end;
+        Some(bytes)
+    }
+
+    #[test]
+    fn read_length_prefixed_record() {
+        let bytes = b"\x03\0\0\0\0\0\0\0abc";
+        let input = Indexed::associate(bytes);
+        let mut cursor = Cursor::ORIGIN;
+        let prefix = read(input, &mut cursor, ByteCount::new(8)).unwrap();
+        let size = u64::from_le_bytes(prefix.try_into().unwrap());
+        let size = ByteCount::new(usize::try_from(size).unwrap());
+
+        assert_eq!(read(input, &mut cursor, ByteCount::MAX), None);
+        assert_eq!(read(input, &mut cursor, ByteCount::new(4)), None);
+        assert_eq!(cursor.raw(), 8);
+        let payload = read(input, &mut cursor, size).unwrap();
+        assert!(core::ptr::eq(payload, &bytes[8..]));
+        assert_eq!(cursor, input.end());
+
+        assert_eq!(
+            read(input, &mut cursor, ByteCount::ZERO),
+            Some(&bytes[11..])
+        );
+
+        assert_eq!(read(input, &mut cursor, ByteCount::ONE), None);
+        assert_eq!(cursor, input.end());
+    }
+}

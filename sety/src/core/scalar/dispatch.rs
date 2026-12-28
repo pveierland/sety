@@ -29,3 +29,19 @@ pub(crate) const fn identity<T: Scalar, S: Scalar>(x: T) -> S {
         Same { source: x }.target
     }
 }
+
+#[test]
+fn identity_tags_are_unique_even_for_equal_widths() {
+    use super::seal::Primitive;
+
+    macro_rules! tags {
+        ($($ty:ty),*) => { [$(<$ty as Primitive>::TAG as u8),*] };
+    }
+
+    let mut tags = tags!(
+        u8, i8, u16, i16, u32, i32, u64, i64, u128, i128, usize, isize, f32, f64
+    );
+
+    tags.sort_unstable();
+    assert!(tags.windows(2).all(|pair| pair[0] != pair[1]));
+}
