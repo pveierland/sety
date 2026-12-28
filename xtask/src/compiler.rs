@@ -179,12 +179,16 @@ pub fn rejected(cmd: &mut Command) -> Result<String> {
     Ok(err)
 }
 
-pub fn features() -> Result<()> {
-    let metadata: Value = serde_json::from_str(
+pub fn metadata() -> Result<Value> {
+    Ok(serde_json::from_str(
         &cargo()
             .args(["metadata", "--locked", "--no-deps", "--format-version=1"])
             .read()?,
-    )?;
+    )?)
+}
+
+pub fn features() -> Result<()> {
+    let metadata = metadata()?;
 
     let sety = metadata["packages"]
         .as_array()

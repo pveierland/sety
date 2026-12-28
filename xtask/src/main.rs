@@ -6,6 +6,7 @@ mod catalog;
 mod clients;
 mod compiler;
 mod contracts;
+mod packages;
 mod selections;
 mod wasm;
 
@@ -45,6 +46,9 @@ enum Task {
 
 #[derive(Subcommand)]
 enum Check {
+    /// Check release metadata and the files Cargo will publish.
+    Packages,
+
     /// Compile all combinations of optional features.
     Features,
 
@@ -78,6 +82,7 @@ enum Check {
 impl Check {
     fn run(self) -> Result<()> {
         match self {
+            Self::Packages => packages::check(),
             Self::Features => compiler::features(),
             Self::Isolated => compiler::isolated(),
             Self::Clients => {

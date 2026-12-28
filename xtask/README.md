@@ -10,6 +10,7 @@ The library workspace has two packages. [sety](../sety) exposes the public API a
 
 | Command | What it verifies |
 | --- | --- |
+| `cargo xtask check packages` | The release versions, exact macro dependency, registry, license, docs.rs features and files in each package. |
 | `cargo xtask check isolated` | The minimal library build uses `sety-macros` as its sole procedural macro crate. The isolated `no_std` core builds and runs its tests with only `typenum` available. |
 | `cargo xtask check clients` | Downstream clients, diagnostics, signatures, scale checks, constant conversions and README examples. |
 | `cargo xtask check storage` | The [storage client](fixtures/storage-client), allocation counts in release mode and Clippy checks for all client targets. |
@@ -37,6 +38,47 @@ Use mdBook 0.5.4. The Nix development shell includes [mdBook](https://rust-lang.
 Run `cargo xtask book` to build the guide in `target/book` and check its navigation, links and Rust examples. Each chapter starts with the default features. A comment such as `<!-- test-features: alloc -->` selects the features for the examples that follow it in that chapter.
 
 On pushes to `main` in `pveierland/sety`, the [workflow](../.github/workflows/check.yml) publishes that same directory to [GitHub Pages](https://pveierland.github.io/sety/) once the book checks pass. Pull requests run the checks without publishing.
+
+## Check a release
+
+Review the [compatibility policy](../CHANGELOG.md#compatibility) and update
+the release notes. Change `workspace.package.version` in the root manifest
+and the exact `sety-macros` dependency in [sety/Cargo.toml](../sety/Cargo.toml)
+together. Refresh the workspace and storage client lockfiles with
+`cargo check --workspace` and `cargo check --manifest-path xtask/fixtures/storage-client/Cargo.toml`.
+Review both lockfile diffs.
+
+Run these checks from a clean revision with Rust 1.96. Cargo builds both
+packages in dependency order, including the matching procedural macros.
+The dry runs contact crates.io and skip the upload.
+
+```sh
+cargo xtask check packages
+cargo publish --workspace --locked --dry-run
+cargo publish --workspace --locked --dry-run --all-features
+```
+
+Inspect individual file lists with `cargo package --locked --list -p sety`
+and `cargo package --locked --list -p sety-macros`. The library packages
+the root README. The macro crate has its own [README](../sety-macros/README.md).
+Use absolute links to the published guide in both.
+
+The [packages job](../.github/workflows/check.yml) also checks the three
+lockfiles with [cargo-audit](https://github.com/rustsec/rustsec/tree/main/cargo-audit).
+The first invocation refreshes the advisory database.
+
+```sh
+cargo audit --file Cargo.lock
+cargo audit --no-fetch --file xtask/Cargo.lock
+cargo audit --no-fetch --file xtask/fixtures/storage-client/Cargo.lock
+```
+
+Review the generated API with `cargo doc --locked --workspace --all-features --no-deps`.
+The nightly documentation job also enables `--cfg docsrs` to check feature labels.
+Review generated declarations and the [downstream fixtures](fixtures/clients)
+when changing the public API. After the first release, compare with the last
+published version using [cargo-semver-checks](https://github.com/obi1kenobi/cargo-semver-checks).
+Macro expansion and behavior still need direct tests.
 
 ## Update the unit catalog
 
@@ -71,7 +113,7 @@ Open `target/benchmarks/summary.md` for the medians. A successful run replaces t
 | `runtime.jsonl` | Native timings, primitive controls and executable text size at optimization levels `0`, `3` and `s` |
 | `assembly.txt` and `wasm.jsonl` | Native instruction and call counts, Wasm module and code sizes, and 32-bit boundary checks |
 
-Use a single sample to check that the suite runs. For comparisons, match the compiler, hardware, load and sample count. Hosted runners can vary between runs. Timing differences alone do not fail a job. The checks enforce assembly budgets, compilation results and runtime checksums.
+Use a single sample to check that the suite runs. Run benchmarks separately from builds and tests. Concurrent Cargo invocations can replace the library under test if they share a target directory. For comparisons, match the compiler, hardware, load and sample count. Hosted runners can vary between runs. Timing differences alone do not fail a job. The checks enforce assembly budgets, compilation results and runtime checksums.
 
 ### Individual measurements
 

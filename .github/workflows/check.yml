@@ -42,6 +42,24 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+  packages:
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: "1.96.0"
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+      - run: cargo xtask check packages
+      - run: cargo publish --workspace --locked --dry-run
+      - run: cargo publish --workspace --locked --dry-run --all-features
+      - uses: taiki-e/install-action@b36b4e6350e00acc48a8ae693c5e5a637a0b4786 # v2.91.11
+        with:
+          tool: cargo-audit@0.23.0
+      - name: Audit workspace and development dependencies
+        run: |
+          cargo audit --file Cargo.lock
+          cargo audit --no-fetch --file xtask/Cargo.lock
+          cargo audit --no-fetch --file xtask/fixtures/storage-client/Cargo.lock
   stable:
     runs-on: ubuntu-latest
     env:
@@ -85,6 +103,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: rustup toolchain install nightly-2026-10-22 --profile minimal --component miri,rust-src
       - run: cargo test --locked --workspace --all-features
+      - run: cargo doc --locked --workspace --all-features --no-deps
+        env:
+          RUSTFLAGS: ""
+          RUSTDOCFLAGS: "--cfg docsrs -D warnings -D missing-docs"
       - run: cargo check -Zbuild-std=core --locked --target msp430-none-elf -p sety --features atomic,serde,zerocopy-0_8
       - run: >-
           cargo miri test --locked -p sety --features serde,atomic
