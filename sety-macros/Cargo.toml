@@ -1,11 +1,12 @@
 [package]
 name = "sety-macros"
-description = "Declarations, type sets and unit expressions for sety"
+description = "Procedural macros for declaring semantic types and composing units with sety"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 publish.workspace = true
 
 [lib]

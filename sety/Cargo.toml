@@ -1,12 +1,16 @@
 [package]
 name = "sety"
-description = "Typed quantities, coordinates, spans, rates and indexing for no_std Rust"
+description = "Semantic types, units, quantities, positions, spans and rates for no_std Rust"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
+homepage.workspace = true
 publish.workspace = true
+readme = "../README.md"
+keywords = ["units", "newtype", "type-safety", "dimensional-analysis", "no-std"]
+categories = ["no-std", "rust-patterns"]
 
 [features]
 serde = ["dep:serde"]
