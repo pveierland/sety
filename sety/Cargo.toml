@@ -1,11 +1,12 @@
 [package]
 name = "sety"
-version = "0.1.0"
-license.workspace = true
 description = "Typed quantities, coordinates, spans, rates and indexing for no_std Rust"
-repository = "https://github.com/pveierland/sety"
-rust-version = "1.96"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
 
 [features]
 serde = ["dep:serde"]
